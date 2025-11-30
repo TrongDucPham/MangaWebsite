@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Manga management{% endblock %}
+
+{% block content %}
+  <h1>Manga Management</h1>
+
+  <h2>Upload Manga</h2>
+  <form method="post" action="/manga/upload/" enctype="multipart/form-data"
+        onsubmit="return confirmUpload();">
+      {% csrf_token %}
+      <label>Title:</label><br>
+      <input type="text" name="title" required><br><br>
+  
+      <label>File:</label><br>
+      <input type="file" name="file" required><br><br>
+  
+      <button type="submit">Upload</button>
+  </form>
+  
+
+  <h2>Available Manga</h2>
+  {% if mangas %}
+    <div style="display:flex; gap:16px; flex-wrap:wrap;">
+      {% for manga in mangas %}
+        <div class="manga-card" style="border:1px solid #ddd; padding:10px; border-radius:5px; width:220px;">
+          <a href="/manga/{{ manga.id }}/" style="text-decoration:none; color:inherit;">
+            <img src="{{ manga.image }}" alt="{{ manga.title }}" style="max-width:200px; display:block; margin-bottom:10px;">
+            <strong>{{ manga.title }}</strong>
+          </a>
+
+          <form method="post" action="/manga/delete/{{ manga.id }}/" style="display:block; margin-top:10px;">
+            {% csrf_token %}
+            <button type="submit" onclick="return confirm('Delete this manga?')">Delete</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No manga yet. Upload something to get started.</p>
+  {% endif %}
+{% endblock %}

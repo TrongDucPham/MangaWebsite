@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Manga Site{% endblock %}</title>
+  <style>
+    /* Page-level styles */
+    body { font-family: Arial, sans-serif; margin: 40px; }
+
+    /* Notification popup styles */
+    #notif-popup { position: fixed; right: 20px; bottom: 20px; max-width: 340px; z-index: 9999; }
+    #notif-popup .item { background: #111; color: #fff; padding: 12px 14px; margin-top: 8px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+    #notif-popup .item.success { background: #146c43; }
+    #notif-popup .item.info { background: #0b5ed7; }
+    #notif-popup .item.warning { background: #b58100; }
+    #notif-popup .item.error { background: #b02a37; }
+    #notif-popup .time { font-size: 12px; opacity: 0.85; margin-top: 6px; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+  <!-- Global header/nav -->
+  <header>
+    <a href="/home/">Home</a>|
+    <a href="/manga/">Manga</a>|
+    <a href="/profile/">Profile</a>
+  </header>
+
+  <!-- Page content -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Notification container -->
+  <div id="notif-popup"></div>
+
+  <!-- Notification script -->
+  <script>
+  async function showNotifications() {
+    const userId = "{{ request.session.user_id|default:'' }}";
+    if (!userId) return;
+
+    try {
+      const resp = await fetch(`/notifications/?user_id=${userId}`);
+      if (!resp.ok) return;
+      const items = await resp.json();
+
+      const container = document.getElementById('notif-popup');
+      container.innerHTML = '';
+      items.slice(0, 5).forEach(n => {
+        const div = document.createElement('div');
+        div.className = `item ${n.level}`;
+        div.innerHTML = `<div>${n.message}</div><div class="time">${new Date(n.created_at).toLocaleString()}</div>`;
+        container.appendChild(div);
+        setTimeout(() => div.remove(), 5000);
+      });
+
+      await fetch(`/notifications/bulk_mark_read/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: userId })
+      });
+    } catch (e) { /* silent failure */ }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    showNotifications();
+    ['click', 'submit'].forEach(ev => document.body.addEventListener(ev, () => setTimeout(showNotifications, 800)));
+  });
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

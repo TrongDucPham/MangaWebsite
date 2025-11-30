@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}{{ manga.title }}{% endblock %}
+
+{% block content %}
+  <h1>{{ manga.title }}</h1>
+  <img src="{{ manga.image }}" alt="{{ manga.title }}" style="max-width:300px;"><br><br>
+
+  <h2>Comments</h2>
+  {% for comment in comments %}
+    <div class="comment" style="border-bottom: 1px solid #ddd; padding: 5px;">
+      <strong>User {{ comment.user_id }}</strong>: {{ comment.text }}
+      <br><small>{{ comment.created_at }}</small>
+    </div>
+  {% empty %}
+    <p>No comments yet.</p>
+  {% endfor %}
+
+  <h3>Add a Comment</h3>
+  <form method="post" action="/manga/{{ manga.id }}/">
+    {% csrf_token %}
+    <textarea name="comment" rows="3" cols="40" required></textarea><br>
+    <button type="submit">Post Comment</button>
+  </form>
+
+  <p style="margin-top:14px;">
+    <a href="/manga/">Back to Manga List</a>
+  </p>
+
+  <form method="post" action="/manga/delete/{{ manga.id }}/" style="margin-top:10px;">
+    {% csrf_token %}
+    <button type="submit" onclick="return confirm('Delete this manga?')">Delete Manga</button>
+  </form>
+{% endblock %}

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Profile</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .profile-card { border: 1px solid #ddd; padding: 20px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Your Profile</h1>
+    {% if profile %}
+        <div class="profile-card">
+            <strong>Username:</strong> {{ profile.username }}<br>
+            <strong>Email:</strong> {{ profile.email }}<br>
+            {% if profile.bio %}
+                <strong>Bio:</strong> {{ profile.bio }}<br>
+            {% endif %}
+        </div>
+    {% else %}
+        <p>No profile data found.</p>
+    {% endif %}
+</body>
+</html>
